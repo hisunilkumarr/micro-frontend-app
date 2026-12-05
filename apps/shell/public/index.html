@@ -19,7 +19,10 @@
         if (spaPath) {
           params.delete('_spa_path');
           var qs = params.toString();
-          var url = spaPath + (qs ? '?' + qs : '') + location.hash;
+          // spaPath is app-relative ("/settings"); restore it under the
+          // current base path (e.g. "/micro-frontend-app" or ".../pr-12").
+          var base = location.pathname.replace(/\/$/, '');
+          var url = base + spaPath + (qs ? '?' + qs : '') + location.hash;
           history.replaceState(null, '', url);
         }
       })();
