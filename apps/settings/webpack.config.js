@@ -7,6 +7,7 @@ const { getEnvConfig } = require('@mfe/env-config/env');
 const APP_ENV = process.env.APP_ENV || 'local';
 const envConfig = getEnvConfig(APP_ENV);
 const API_URL = process.env.API_URL || envConfig.apiUrl;
+const SHELL_URL = process.env.SHELL_URL || envConfig.shellUrl;
 const PUBLIC_PATH = process.env.SETTINGS_PUBLIC_PATH || 'auto';
 
 module.exports = (_, argv) => ({
@@ -43,6 +44,7 @@ module.exports = (_, argv) => ({
     new webpack.DefinePlugin({
       'process.env.APP_ENV': JSON.stringify(APP_ENV),
       'process.env.API_URL': JSON.stringify(API_URL),
+      'process.env.SHELL_URL': JSON.stringify(SHELL_URL),
     }),
     new ModuleFederationPlugin({
       name: 'settings',

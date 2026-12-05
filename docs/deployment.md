@@ -264,9 +264,10 @@ No coordinated rollback across all MFEs is needed unless the shared contract (`@
 Every pull request gets a free preview deployed to GitHub Pages — no extra
 hosting account required.
 
-- **Workflow:** `.github/workflows/preview.yml`
-- **Base deploy:** `.github/workflows/deploy-pages.yml` publishes `main` to
-  `gh-pages/latest/` so unchanged remotes in a PR still resolve.
+- **Main deploy:** `.github/workflows/deploy-pages.yml` publishes the shell at
+  the `gh-pages` root and remotes at `/dashboard` and `/settings`.
+- **Workflow:** `.github/workflows/preview.yml` deploys each PR to `pr-<N>/`;
+  unchanged remotes resolve to the root deployment from `main`.
 - **Cleanup:** `.github/workflows/preview-cleanup.yml` deletes `pr-<N>/` on
   PR close.
 
@@ -275,11 +276,17 @@ Change detection uses `dorny/paths-filter`: only remotes under `apps/<name>/**`
 is always rebuilt because remote URLs are baked in at build time via
 `DASHBOARD_URL` / `SETTINGS_URL` env vars.
 
-Preview URL format:
+URLs:
 
 ```
-https://hisunilkumarr.github.io/micro-frontend-app/pr-<N>/
+https://hisunilkumarr.github.io/micro-frontend-app/         (main)
+https://hisunilkumarr.github.io/micro-frontend-app/pr-<N>/  (PR preview)
 ```
+
+Subpath hosting is handled by `PUBLIC_PATH` (webpack) and `BASENAME`
+(React Router) build-time env vars — both default to local-dev values when
+unset. Client-side routes deep-linked on GitHub Pages are restored by the
+root `404.html` redirect plus the `_spa_path` handler in the shell.
 
 Note: previews have no live backend. Point them at a real API by setting the
 `PREVIEW_API_URL` repository variable.

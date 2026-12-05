@@ -1,8 +1,8 @@
 name: Preview
 
-# Builds a free PR preview on GitHub Pages.
+# Builds a free PR preview on GitHub Pages at pr-<N>/.
 # Only the remotes whose code changed are rebuilt; unchanged remotes point at
-# the `latest/` deployment produced by deploy-pages.yml from main.
+# the root deployment from main (deploy-pages.yml).
 
 on:
   pull_request:
@@ -64,18 +64,19 @@ jobs:
           PR_DIR="pr-${{ github.event.pull_request.number }}"
           DEPLOY_PATH="${REPO_PATH}/${PR_DIR}"
 
-          # Remote URLs
+          # Remote URLs: changed remotes are deployed inside pr-<N>/,
+          # unchanged remotes resolve to the root deployment from main.
           if [ "${{ needs.detect-changes.outputs.dashboard }}" = "true" ]; then
             echo "DASHBOARD_URL=${PAGES_BASE}/${PR_DIR}/dashboard" >> "$GITHUB_ENV"
             echo "DASHBOARD_PUBLIC_PATH=${DEPLOY_PATH}/dashboard/" >> "$GITHUB_ENV"
           else
-            echo "DASHBOARD_URL=${PAGES_BASE}/latest/dashboard" >> "$GITHUB_ENV"
+            echo "DASHBOARD_URL=${PAGES_BASE}/dashboard" >> "$GITHUB_ENV"
           fi
           if [ "${{ needs.detect-changes.outputs.settings }}" = "true" ]; then
             echo "SETTINGS_URL=${PAGES_BASE}/${PR_DIR}/settings" >> "$GITHUB_ENV"
             echo "SETTINGS_PUBLIC_PATH=${DEPLOY_PATH}/settings/" >> "$GITHUB_ENV"
           else
-            echo "SETTINGS_URL=${PAGES_BASE}/latest/settings" >> "$GITHUB_ENV"
+            echo "SETTINGS_URL=${PAGES_BASE}/settings" >> "$GITHUB_ENV"
           fi
 
           echo "API_URL=${{ vars.PREVIEW_API_URL || 'https://api.example.com' }}" >> "$GITHUB_ENV"
@@ -126,9 +127,9 @@ jobs:
             const base = `${process.env.PAGES_BASE}/pr-${pr}`;
             const marker = '<!-- mfe-preview -->';
             const dashboard = '${{ needs.detect-changes.outputs.dashboard }}' === 'true'
-              ? `\`${base}/dashboard/remoteEntry.js\`` : '`latest` (unchanged)';
+              ? `\`${base}/dashboard/remoteEntry.js\`` : '`main` (unchanged)';
             const settings = '${{ needs.detect-changes.outputs.settings }}' === 'true'
-              ? `\`${base}/settings/remoteEntry.js\`` : '`latest` (unchanged)';
+              ? `\`${base}/settings/remoteEntry.js\`` : '`main` (unchanged)';
             const body = [
               marker,
               '## Preview deployed',

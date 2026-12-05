@@ -9,7 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 // When loaded as a remote, export the component
 export default DashboardPage;
 
-const SHELL_URL = 'http://localhost:3000';
+const SHELL_URL = process.env.SHELL_URL || 'http://localhost:3000';
 
 const StandaloneApp: React.FC = () => {
   const { t } = useI18n();
@@ -42,7 +42,7 @@ const StandaloneApp: React.FC = () => {
 
 // When running standalone, mount to DOM
 const container = document.getElementById('root');
-if (container && !container.hasAttribute('data-mfe-host')) {
+if (container && container.getAttribute('data-mfe-host') === 'dashboard') {
   const root = createRoot(container);
   root.render(
     <React.StrictMode>

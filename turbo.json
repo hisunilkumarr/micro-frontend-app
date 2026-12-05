@@ -1,11 +1,11 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["APP_ENV", "API_URL", "DASHBOARD_URL", "SETTINGS_URL", "PUBLIC_PATH", "BASENAME", "DASHBOARD_PUBLIC_PATH", "SETTINGS_PUBLIC_PATH"],
+  "globalEnv": ["APP_ENV", "API_URL", "SHELL_URL", "DASHBOARD_URL", "SETTINGS_URL", "PUBLIC_PATH", "BASENAME", "DASHBOARD_PUBLIC_PATH", "SETTINGS_PUBLIC_PATH"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
-      "env": ["APP_ENV", "API_URL", "DASHBOARD_URL", "SETTINGS_URL", "PUBLIC_PATH", "BASENAME", "DASHBOARD_PUBLIC_PATH", "SETTINGS_PUBLIC_PATH"]
+      "env": ["APP_ENV", "API_URL", "SHELL_URL", "DASHBOARD_URL", "SETTINGS_URL", "PUBLIC_PATH", "BASENAME", "DASHBOARD_PUBLIC_PATH", "SETTINGS_PUBLIC_PATH"]
     },
     "dev": {
       "cache": false,
