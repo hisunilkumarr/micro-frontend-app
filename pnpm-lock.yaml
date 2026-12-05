@@ -100,6 +100,9 @@ importers:
       '@mfe/env-config':
         specifier: workspace:*
         version: link:../../packages/env-config
+      '@mfe/eslint-config':
+        specifier: workspace:^
+        version: link:../../packages/eslint-config
       '@mfe/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
@@ -115,6 +118,9 @@ importers:
       css-loader:
         specifier: ^7.1.0
         version: 7.1.5(webpack@5.113.0)
+      eslint:
+        specifier: ^8.57.0
+        version: 8.57.1
       html-webpack-plugin:
         specifier: ^5.6.0
         version: 5.6.8(webpack@5.113.0)
@@ -164,6 +170,9 @@ importers:
       '@mfe/env-config':
         specifier: workspace:*
         version: link:../../packages/env-config
+      '@mfe/eslint-config':
+        specifier: workspace:^
+        version: link:../../packages/eslint-config
       '@mfe/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
@@ -179,6 +188,9 @@ importers:
       css-loader:
         specifier: ^7.1.0
         version: 7.1.5(webpack@5.113.0)
+      eslint:
+        specifier: ^8.57.0
+        version: 8.57.1
       html-webpack-plugin:
         specifier: ^5.6.0
         version: 5.6.8(webpack@5.113.0)
@@ -228,6 +240,9 @@ importers:
       '@mfe/env-config':
         specifier: workspace:*
         version: link:../../packages/env-config
+      '@mfe/eslint-config':
+        specifier: workspace:^
+        version: link:../../packages/eslint-config
       '@mfe/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
@@ -243,6 +258,9 @@ importers:
       css-loader:
         specifier: ^7.1.0
         version: 7.1.5(webpack@5.113.0)
+      eslint:
+        specifier: ^8.57.0
+        version: 8.57.1
       html-webpack-plugin:
         specifier: ^5.6.0
         version: 5.6.8(webpack@5.113.0)

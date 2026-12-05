@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Button, SkeletonCard, Spinner } from '@mfe/design-system';
+import { Card, Button, SkeletonCard } from '@mfe/design-system';
 import { useSharedState, useNotification, useGlobalLoading, useNavigationRequest } from '@mfe/shared-events';
 import { useI18n } from '@mfe/shared-i18n';
 import type { AuthState, DashboardStats } from '@mfe/shared-contracts';
@@ -139,7 +139,7 @@ export const DashboardPage: React.FC = () => {
         <div>
           <h2 style={{
             fontSize: '1.75rem',
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: '-0.02em',
             color: 'var(--mfe-color-text-primary)',
             margin: 0,
