@@ -1,0 +1,65 @@
+name: Deploy Pages Base
+
+# Publishes all three frontends to gh-pages/latest/ on every push to main.
+# PR previews reference latest/<remote>/ for any remote that did not change.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'turbo.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: true
+
+env:
+  PAGES_BASE: https://hisunilkumarr.github.io/micro-frontend-app
+  APP_ENV: local
+
+jobs:
+  build-and-deploy:
+    name: Build All & Deploy latest/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build all frontends
+        run: pnpm turbo build --filter=@mfe/shell --filter=@mfe/dashboard --filter=@mfe/settings
+        env:
+          DASHBOARD_URL: ${{ env.PAGES_BASE }}/latest/dashboard
+          SETTINGS_URL: ${{ env.PAGES_BASE }}/latest/settings
+          API_URL: ${{ vars.PREVIEW_API_URL || 'https://api.example.com' }}
+
+      - name: Assemble site
+        run: |
+          mkdir -p site/dashboard site/settings
+          cp -r apps/shell/dist/* site/
+          cp -r apps/dashboard/dist/* site/dashboard/
+          cp -r apps/settings/dist/* site/settings/
+          cp site/index.html site/404.html
+
+      - name: Deploy to gh-pages (latest)
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: site
+          branch: gh-pages
+          destination-dir: latest
+          single-commit: true

@@ -1,0 +1,147 @@
+name: Preview
+
+# Builds a free PR preview on GitHub Pages.
+# Only the remotes whose code changed are rebuilt; unchanged remotes point at
+# the `latest/` deployment produced by deploy-pages.yml from main.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write        # push to gh-pages
+  pull-requests: write   # post preview comment
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PAGES_BASE: https://hisunilkumarr.github.io/micro-frontend-app
+  APP_ENV: local
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      dashboard: ${{ steps.filter.outputs.dashboard }}
+      settings: ${{ steps.filter.outputs.settings }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            dashboard:
+              - 'apps/dashboard/**'
+              - 'packages/**'
+            settings:
+              - 'apps/settings/**'
+              - 'packages/**'
+
+  build-preview:
+    name: Build & Deploy Preview
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Resolve remote URLs
+        run: |
+          PR_DIR="pr-${{ github.event.pull_request.number }}"
+          if [ "${{ needs.detect-changes.outputs.dashboard }}" = "true" ]; then
+            echo "DASHBOARD_URL=$PAGES_BASE/$PR_DIR/dashboard" >> "$GITHUB_ENV"
+          else
+            echo "DASHBOARD_URL=$PAGES_BASE/latest/dashboard" >> "$GITHUB_ENV"
+          fi
+          if [ "${{ needs.detect-changes.outputs.settings }}" = "true" ]; then
+            echo "SETTINGS_URL=$PAGES_BASE/$PR_DIR/settings" >> "$GITHUB_ENV"
+          else
+            echo "SETTINGS_URL=$PAGES_BASE/latest/settings" >> "$GITHUB_ENV"
+          fi
+          # Preview has no live backend; override via repo variable PREVIEW_API_URL
+          echo "API_URL=${{ vars.PREVIEW_API_URL || 'https://api.example.com' }}" >> "$GITHUB_ENV"
+
+      - name: Build Shell (always - URLs are baked in)
+        run: pnpm --filter @mfe/shell build
+
+      - name: Build Dashboard
+        if: needs.detect-changes.outputs.dashboard == 'true'
+        run: pnpm --filter @mfe/dashboard build
+
+      - name: Build Settings
+        if: needs.detect-changes.outputs.settings == 'true'
+        run: pnpm --filter @mfe/settings build
+
+      - name: Assemble preview site
+        run: |
+          mkdir -p preview
+          cp -r apps/shell/dist/* preview/
+          if [ "${{ needs.detect-changes.outputs.dashboard }}" = "true" ]; then
+            mkdir -p preview/dashboard
+            cp -r apps/dashboard/dist/* preview/dashboard/
+          fi
+          if [ "${{ needs.detect-changes.outputs.settings }}" = "true" ]; then
+            mkdir -p preview/settings
+            cp -r apps/settings/dist/* preview/settings/
+          fi
+          # SPA fallback for client-side routes on GitHub Pages
+          cp preview/index.html preview/404.html
+
+      - name: Deploy to gh-pages (pr-${{ github.event.pull_request.number }})
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: preview
+          branch: gh-pages
+          destination-dir: pr-${{ github.event.pull_request.number }}
+          single-commit: true
+
+      - name: Comment preview links on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request.number;
+            const base = `${process.env.PAGES_BASE}/pr-${pr}`;
+            const marker = '<!-- mfe-preview -->';
+            const dashboard = '${{ needs.detect-changes.outputs.dashboard }}' === 'true'
+              ? `\`${base}/dashboard/remoteEntry.js\`` : '`latest` (unchanged)';
+            const settings = '${{ needs.detect-changes.outputs.settings }}' === 'true'
+              ? `\`${base}/settings/remoteEntry.js\`` : '`latest` (unchanged)';
+            const body = [
+              marker,
+              '## Preview deployed',
+              '',
+              `**App:** ${base}/`,
+              '',
+              '| Remote | Source |',
+              '|---|---|',
+              `| dashboard | ${dashboard} |`,
+              `| settings | ${settings} |`,
+            ].join('\n');
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: pr,
+            });
+            const existing = comments.find(c => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                ...context.repo, comment_id: existing.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: pr, body,
+              });
+            }

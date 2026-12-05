@@ -258,3 +258,28 @@ Since each MFE is independently deployed:
 3. **Shared package rollback:** If a design system change broke something, revert the package, rebuild affected apps, and redeploy them.
 
 No coordinated rollback across all MFEs is needed unless the shared contract (`@mfe/shared-contracts`) introduced a breaking change. This is why **contract testing** (TypeScript strict mode across the monorepo) is critical.
+
+## PR Previews (GitHub Pages)
+
+Every pull request gets a free preview deployed to GitHub Pages — no extra
+hosting account required.
+
+- **Workflow:** `.github/workflows/preview.yml`
+- **Base deploy:** `.github/workflows/deploy-pages.yml` publishes `main` to
+  `gh-pages/latest/` so unchanged remotes in a PR still resolve.
+- **Cleanup:** `.github/workflows/preview-cleanup.yml` deletes `pr-<N>/` on
+  PR close.
+
+Change detection uses `dorny/paths-filter`: only remotes under `apps/<name>/**`
+(or any `packages/**` change, which affects all remotes) are rebuilt. The shell
+is always rebuilt because remote URLs are baked in at build time via
+`DASHBOARD_URL` / `SETTINGS_URL` env vars.
+
+Preview URL format:
+
+```
+https://hisunilkumarr.github.io/micro-frontend-app/pr-<N>/
+```
+
+Note: previews have no live backend. Point them at a real API by setting the
+`PREVIEW_API_URL` repository variable.

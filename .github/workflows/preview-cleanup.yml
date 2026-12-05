@@ -1,0 +1,37 @@
+name: Preview Cleanup
+
+# Removes gh-pages/pr-<N>/ when a pull request is closed or merged.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    name: Remove pr-${{ github.event.pull_request.number }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          continue-on-error: true
+        id: gh-pages
+
+      - name: Delete preview directory
+        if: steps.gh-pages.outcome == 'success'
+        run: |
+          DIR="pr-${{ github.event.pull_request.number }}"
+          if [ -d "$DIR" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            rm -rf "$DIR"
+            git add -A
+            git commit -m "Remove preview $DIR"
+            git push
+          else
+            echo "No preview directory $DIR found."
+          fi
