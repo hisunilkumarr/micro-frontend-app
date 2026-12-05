@@ -4,6 +4,7 @@ name: Deploy Pages Base
 # PR previews reference latest/<remote>/ for any remote that did not change.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
