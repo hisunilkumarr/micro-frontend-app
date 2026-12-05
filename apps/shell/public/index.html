@@ -11,5 +11,18 @@
   </head>
   <body>
     <div id="root"><div id="app"></div></div>
+    <script>
+      // SPA redirect handler for GitHub Pages 404.html
+      (function() {
+        var params = new URLSearchParams(location.search);
+        var spaPath = params.get('_spa_path');
+        if (spaPath) {
+          params.delete('_spa_path');
+          var qs = params.toString();
+          var url = spaPath + (qs ? '?' + qs : '') + location.hash;
+          history.replaceState(null, '', url);
+        }
+      })();
+    </script>
   </body>
 </html>

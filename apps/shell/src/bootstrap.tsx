@@ -17,9 +17,11 @@ if (!container) throw new Error('App element not found');
 
 const root = createRoot(container);
 
+const basename = process.env.BASENAME || '';
+
 root.render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <ThemeProvider defaultTheme="light">
         <AuthProvider>
           <GlobalLoadingBar />

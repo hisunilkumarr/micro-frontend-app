@@ -10,6 +10,8 @@ const envConfig = getEnvConfig(APP_ENV);
 const DASHBOARD_URL = process.env.DASHBOARD_URL || envConfig.dashboardUrl;
 const SETTINGS_URL = process.env.SETTINGS_URL || envConfig.settingsUrl;
 const API_URL = process.env.API_URL || envConfig.apiUrl;
+const PUBLIC_PATH = process.env.PUBLIC_PATH || 'auto';
+const BASENAME = process.env.BASENAME || '';
 
 module.exports = (_, argv) => ({
   entry: './src/index.ts',
@@ -28,7 +30,7 @@ module.exports = (_, argv) => ({
     },
   },
   output: {
-    publicPath: 'auto',
+    publicPath: PUBLIC_PATH,
     path: path.resolve(__dirname, 'dist'),
     clean: true,
   },
@@ -52,6 +54,7 @@ module.exports = (_, argv) => ({
     new webpack.DefinePlugin({
       'process.env.APP_ENV': JSON.stringify(APP_ENV),
       'process.env.API_URL': JSON.stringify(API_URL),
+      'process.env.BASENAME': JSON.stringify(BASENAME),
     }),
     new ModuleFederationPlugin({
       name: 'shell',

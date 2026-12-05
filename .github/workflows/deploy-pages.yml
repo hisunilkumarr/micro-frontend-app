@@ -2,6 +2,8 @@ name: Deploy Pages Base
 
 # Publishes all three frontends to gh-pages/latest/ on every push to main.
 # PR previews reference latest/<remote>/ for any remote that did not change.
+# Also places a root index.html that redirects to /latest/ and a 404.html
+# for SPA client-side routing.
 
 on:
   workflow_dispatch:
@@ -12,6 +14,7 @@ on:
       - 'packages/**'
       - 'pnpm-lock.yaml'
       - 'turbo.json'
+      - '.github/workflows/deploy-pages.yml'
 
 permissions:
   contents: write
@@ -22,11 +25,12 @@ concurrency:
 
 env:
   PAGES_BASE: https://hisunilkumarr.github.io/micro-frontend-app
+  REPO_PATH: /micro-frontend-app
   APP_ENV: local
 
 jobs:
   build-and-deploy:
-    name: Build All & Deploy latest/
+    name: Build All & Deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,19 +50,63 @@ jobs:
           DASHBOARD_URL: ${{ env.PAGES_BASE }}/latest/dashboard
           SETTINGS_URL: ${{ env.PAGES_BASE }}/latest/settings
           API_URL: ${{ vars.PREVIEW_API_URL || 'https://api.example.com' }}
+          PUBLIC_PATH: ${{ env.REPO_PATH }}/latest/
+          BASENAME: ${{ env.REPO_PATH }}/latest
+          DASHBOARD_PUBLIC_PATH: ${{ env.REPO_PATH }}/latest/dashboard/
+          SETTINGS_PUBLIC_PATH: ${{ env.REPO_PATH }}/latest/settings/
 
       - name: Assemble site
         run: |
-          mkdir -p site/dashboard site/settings
-          cp -r apps/shell/dist/* site/
-          cp -r apps/dashboard/dist/* site/dashboard/
-          cp -r apps/settings/dist/* site/settings/
-          cp site/index.html site/404.html
+          # Root redirect + 404 for SPA
+          mkdir -p gh-pages-root/latest/dashboard gh-pages-root/latest/settings
 
-      - name: Deploy to gh-pages (latest)
+          # Root index.html redirects to /latest/
+          cat > gh-pages-root/index.html <<'REDIRECT'
+          <!DOCTYPE html>
+          <html>
+            <head><meta http-equiv="refresh" content="0;url=latest/"></head>
+            <body><a href="latest/">Redirecting...</a></body>
+          </html>
+          REDIRECT
+
+          # SPA 404.html at root: redirect all unknown paths into the shell app
+          # GitHub Pages serves this for any 404. The script preserves the original
+          # path as a query param so the SPA can restore it.
+          cat > gh-pages-root/404.html <<'SPA404'
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="utf-8">
+              <title>Redirecting...</title>
+              <script>
+                // Redirect to the SPA, preserving the full path.
+                // GitHub Pages returns 404.html for unknown paths.
+                var repo = '/micro-frontend-app';
+                var path = location.pathname;
+                // Find which deploy dir this belongs to (latest or pr-N)
+                var match = path.match(new RegExp('^' + repo + '/(latest|pr-\\d+)'));
+                if (match) {
+                  var base = repo + '/' + match[1] + '/';
+                  var rest = path.slice(base.length);
+                  // Redirect to the base with the route as a query param
+                  location.replace(base + '?_spa_path=/' + rest + location.search + location.hash);
+                }
+              </script>
+            </head>
+            <body></body>
+          </html>
+          SPA404
+
+          # Copy shell build into latest/
+          cp -r apps/shell/dist/* gh-pages-root/latest/
+          # Copy remote builds
+          cp -r apps/dashboard/dist/* gh-pages-root/latest/dashboard/
+          cp -r apps/settings/dist/* gh-pages-root/latest/settings/
+
+      - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: site
+          folder: gh-pages-root
           branch: gh-pages
-          target-folder: latest
+          clean: true
           single-commit: true

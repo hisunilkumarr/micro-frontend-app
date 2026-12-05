@@ -7,6 +7,7 @@ const { getEnvConfig } = require('@mfe/env-config/env');
 const APP_ENV = process.env.APP_ENV || 'local';
 const envConfig = getEnvConfig(APP_ENV);
 const API_URL = process.env.API_URL || envConfig.apiUrl;
+const PUBLIC_PATH = process.env.DASHBOARD_PUBLIC_PATH || 'auto';
 
 module.exports = (_, argv) => ({
   entry: './src/index.ts',
@@ -18,7 +19,7 @@ module.exports = (_, argv) => ({
     headers: { 'Access-Control-Allow-Origin': '*' },
   },
   output: {
-    publicPath: 'auto',
+    publicPath: PUBLIC_PATH,
     path: path.resolve(__dirname, 'dist'),
     clean: true,
   },
