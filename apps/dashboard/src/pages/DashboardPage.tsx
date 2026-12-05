@@ -139,7 +139,7 @@ export const DashboardPage: React.FC = () => {
         <div>
           <h2 style={{
             fontSize: '1.75rem',
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: '-0.02em',
             color: 'var(--mfe-color-text-primary)',
             margin: 0,
