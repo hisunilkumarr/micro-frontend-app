@@ -99,9 +99,14 @@ jobs:
 
           # Copy shell build into latest/
           cp -r apps/shell/dist/* gh-pages-root/latest/
-          # Copy remote builds
-          cp -r apps/dashboard/dist/* gh-pages-root/latest/dashboard/
-          cp -r apps/settings/dist/* gh-pages-root/latest/settings/
+
+          # Copy remote builds (only remoteEntry + chunks, not index.html/main.js)
+          find apps/dashboard/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+            cp "$f" gh-pages-root/latest/dashboard/
+          done
+          find apps/settings/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+            cp "$f" gh-pages-root/latest/settings/
+          done
 
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
