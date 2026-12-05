@@ -100,11 +100,11 @@ jobs:
           # Copy shell build into latest/
           cp -r apps/shell/dist/* gh-pages-root/latest/
 
-          # Copy remote builds (only remoteEntry + chunks, not index.html/main.js)
-          find apps/dashboard/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+          # Copy remote builds (only remoteEntry + numbered chunks, not index.html/main.js)
+          find apps/dashboard/dist -maxdepth 1 \( -name '*.js' -o -name '*.js.LICENSE.txt' \) ! -name 'main.js' ! -name 'main.js.LICENSE.txt' | while read f; do
             cp "$f" gh-pages-root/latest/dashboard/
           done
-          find apps/settings/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+          find apps/settings/dist -maxdepth 1 \( -name '*.js' -o -name '*.js.LICENSE.txt' \) ! -name 'main.js' ! -name 'main.js.LICENSE.txt' | while read f; do
             cp "$f" gh-pages-root/latest/settings/
           done
 

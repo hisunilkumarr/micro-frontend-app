@@ -99,13 +99,13 @@ jobs:
           cp -r apps/shell/dist/* preview/
           if [ "${{ needs.detect-changes.outputs.dashboard }}" = "true" ]; then
             mkdir -p preview/dashboard
-            find apps/dashboard/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+            find apps/dashboard/dist -maxdepth 1 \( -name '*.js' -o -name '*.js.LICENSE.txt' \) ! -name 'main.js' ! -name 'main.js.LICENSE.txt' | while read f; do
               cp "$f" preview/dashboard/
             done
           fi
           if [ "${{ needs.detect-changes.outputs.settings }}" = "true" ]; then
             mkdir -p preview/settings
-            find apps/settings/dist -maxdepth 1 -name '*.js' -o -name '*.js.LICENSE.txt' | while read f; do
+            find apps/settings/dist -maxdepth 1 \( -name '*.js' -o -name '*.js.LICENSE.txt' \) ! -name 'main.js' ! -name 'main.js.LICENSE.txt' | while read f; do
               cp "$f" preview/settings/
             done
           fi
