@@ -105,7 +105,7 @@ jobs:
         with:
           folder: preview
           branch: gh-pages
-          destination-dir: pr-${{ github.event.pull_request.number }}
+          target-folder: pr-${{ github.event.pull_request.number }}
           single-commit: true
 
       - name: Comment preview links on PR

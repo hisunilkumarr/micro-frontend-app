@@ -60,5 +60,5 @@ jobs:
         with:
           folder: site
           branch: gh-pages
-          destination-dir: latest
+          target-folder: latest
           single-commit: true
