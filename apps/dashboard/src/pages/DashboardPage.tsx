@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Button, SkeletonCard, Spinner } from '@mfe/design-system';
+import { Card, Button, SkeletonCard } from '@mfe/design-system';
 import { useSharedState, useNotification, useGlobalLoading, useNavigationRequest } from '@mfe/shared-events';
 import { useI18n } from '@mfe/shared-i18n';
 import type { AuthState, DashboardStats } from '@mfe/shared-contracts';
