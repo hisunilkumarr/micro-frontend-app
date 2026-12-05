@@ -1,0 +1,4 @@
+{
+  "extends": "@mfe/tsconfig/react.json",
+  "include": ["src"]
+}

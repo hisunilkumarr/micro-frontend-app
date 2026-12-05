@@ -1,0 +1,16 @@
+export const EVENT_NAMES = {
+  AUTH_CHANGED: 'auth:changed',
+  AUTH_LOGOUT: 'auth:logout',
+  NOTIFICATION_SHOW: 'notification:show',
+  NOTIFICATION_DISMISS: 'notification:dismiss',
+  NOTIFICATION_CLEAR: 'notification:clear',
+  NAVIGATION_REQUEST: 'navigation:request',
+  THEME_CHANGED: 'theme:changed',
+  LOCALE_CHANGED: 'locale:changed',
+  LOADING_START: 'loading:start',
+  LOADING_STOP: 'loading:stop',
+  REQUEST_SEND: 'request:send',
+  REQUEST_REPLY: 'request:reply',
+  STATE_CHANGED: 'state:changed',
+  STATE_REQUEST: 'state:request',
+} as const;

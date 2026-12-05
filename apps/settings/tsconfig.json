@@ -1,0 +1,10 @@
+{
+  "extends": "@mfe/tsconfig/react.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "../../",
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src", "../../packages/*/src"]
+}

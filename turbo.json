@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["APP_ENV", "API_URL", "DASHBOARD_URL", "SETTINGS_URL"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "env": ["APP_ENV", "API_URL", "DASHBOARD_URL", "SETTINGS_URL"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "env": ["APP_ENV", "API_URL"]
+    },
+    "lint": {},
+    "storybook": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

@@ -1,0 +1,67 @@
+name: Deploy Alpha
+
+on:
+  push:
+    branches: [alpha]
+
+concurrency:
+  group: deploy-alpha
+  cancel-in-progress: true
+
+env:
+  APP_ENV: alpha
+
+jobs:
+  build-and-deploy:
+    name: Build All & Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build all apps
+        run: pnpm build:alpha
+
+      - name: Upload Shell artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shell-alpha
+          path: apps/shell/dist/
+
+      - name: Upload Dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-alpha
+          path: apps/dashboard/dist/
+
+      - name: Upload Settings artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-alpha
+          path: apps/settings/dist/
+
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-alpha
+          path: apps/api/dist/
+
+      # TODO: Add deploy steps for each app
+      # - name: Deploy Shell to CDN
+      #   run: aws s3 sync apps/shell/dist/ s3://alpha-bucket/shell/ --delete
+      # - name: Deploy Dashboard to CDN
+      #   run: aws s3 sync apps/dashboard/dist/ s3://alpha-bucket/dashboard/ --delete
+      # - name: Deploy Settings to CDN
+      #   run: aws s3 sync apps/settings/dist/ s3://alpha-bucket/settings/ --delete
+      # - name: Deploy API
+      #   run: docker build -t mfe-api:alpha . && docker push ...

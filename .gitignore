@@ -1,0 +1,10 @@
+node_modules
+dist
+.turbo
+*.log
+
+# Environment files with real secrets (templates are committed)
+.env
+.env.local
+# Keep .env.staging, .env.alpha, .env.production as templates
+# Replace CHANGE_ME_* values via CI/CD secrets, never commit real credentials

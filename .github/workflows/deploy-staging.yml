@@ -1,0 +1,172 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [staging]
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+env:
+  APP_ENV: staging
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      shell: ${{ steps.filter.outputs.shell }}
+      dashboard: ${{ steps.filter.outputs.dashboard }}
+      settings: ${{ steps.filter.outputs.settings }}
+      api: ${{ steps.filter.outputs.api }}
+      packages: ${{ steps.filter.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shell:
+              - 'apps/shell/**'
+              - 'packages/**'
+            dashboard:
+              - 'apps/dashboard/**'
+              - 'packages/**'
+            settings:
+              - 'apps/settings/**'
+              - 'packages/**'
+            api:
+              - 'apps/api/**'
+              - 'packages/**'
+            packages:
+              - 'packages/**'
+
+  build-shell:
+    name: Build Shell
+    needs: detect-changes
+    if: needs.detect-changes.outputs.shell == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Shell
+        run: pnpm --filter @mfe/shell build
+        env:
+          APP_ENV: staging
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shell-staging
+          path: apps/shell/dist/
+
+      # TODO: Add your deploy step here, e.g.:
+      # - name: Deploy to S3
+      #   run: aws s3 sync apps/shell/dist/ s3://staging-bucket/shell/ --delete
+
+  build-dashboard:
+    name: Build Dashboard
+    needs: detect-changes
+    if: needs.detect-changes.outputs.dashboard == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Dashboard
+        run: pnpm --filter @mfe/dashboard build
+        env:
+          APP_ENV: staging
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-staging
+          path: apps/dashboard/dist/
+
+  build-settings:
+    name: Build Settings
+    needs: detect-changes
+    if: needs.detect-changes.outputs.settings == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Settings
+        run: pnpm --filter @mfe/settings build
+        env:
+          APP_ENV: staging
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-staging
+          path: apps/settings/dist/
+
+  build-api:
+    name: Build API
+    needs: detect-changes
+    if: needs.detect-changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build API
+        run: pnpm --filter @mfe/api build
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-staging
+          path: apps/api/dist/
+
+      # TODO: Add your deploy step here, e.g.:
+      # - name: Deploy API
+      #   run: docker build -t mfe-api:staging . && docker push ...
