@@ -138,6 +138,20 @@ export const SettingsPage: React.FC = () => {
         </p>
       </div>
 
+      <div style={{
+        padding: '14px 18px',
+        borderRadius: '12px',
+        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+        color: '#fff',
+        fontWeight: 600,
+        fontSize: '0.9375rem',
+        marginBottom: '24px',
+        boxShadow: '0 4px 16px rgba(99,102,241,0.3)',
+        animation: 'mfe-slide-up 0.5s cubic-bezier(0.16,1,0.3,1) 150ms both',
+      }}>
+        {'\u{1F680}'} Preview: this banner proves the settings remote was rebuilt and deployed by change detection.
+      </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {/* Theme */}
         <Card title={t('settings.appearance')} subtitle="Choose your preferred theme" animate delay={200}>
